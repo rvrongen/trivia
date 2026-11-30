@@ -1,33 +1,84 @@
 # 🎯 Trivia
 
-Een Triviant-achtig quizspel voor **2 of meer spelers**, volledig in het Nederlands. Je maakt zelf je kennisgebieden en vragen — geen installatie of build nodig.
+Een Triviant-achtig quizspel voor **2 of meer spelers**, volledig in het Nederlands. Vragen staan in een **MySQL-database** en worden beheerd via een beveiligde **admin-omgeving**. Bij het starten van een spel kiest de server **willekeurige vragen** uit de database.
+
+## Vereisten
+
+- PHP 8.1+ met de extensies `pdo_mysql`, `session` en `mbstring`
+- MySQL 5.7+ / MySQL 8 of MariaDB 10.4+
+- Geen frameworks en geen Composer: gewone PHP-bestanden
+
+## Installatie
+
+1. Maak een database en gebruiker aan (of importeer `schema.sql`):
+
+   ```sql
+   CREATE DATABASE trivia CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+   CREATE USER 'trivia'@'localhost' IDENTIFIED BY 'sterk-wachtwoord';
+   GRANT ALL PRIVILEGES ON trivia.* TO 'trivia'@'localhost';
+   ```
+
+2. Zet de verbindingsgegevens via omgevingsvariabelen (aanbevolen) of pas de standaardwaarden in `config.php` aan:
+
+   | Variabele | Standaard | Betekenis |
+   |---|---|---|
+   | `DB_DRIVER` | `mysql` | `mysql` of `sqlite` (sqlite is handig om snel te testen) |
+   | `DB_HOST` | `127.0.0.1` | MySQL-host |
+   | `DB_PORT` | `3306` | MySQL-poort |
+   | `DB_NAME` | `trivia` | Databasenaam |
+   | `DB_USER` | `trivia` | Databasegebruiker |
+   | `DB_PASSWORD` | *(leeg)* | Databasewachtwoord |
+   | `ADMIN_PASSWORD` | `trivia-admin` | Wachtwoord voor de admin-omgeving — **verander dit!** |
+
+3. Zet de map op je webserver (document root = deze map) en open `index.php`. De tabellen worden bij de eerste keer laden automatisch aangemaakt, inclusief een voorbeeldset van vier kennisgebieden.
+
+Snel lokaal testen:
+
+```bash
+php -S localhost:8000
+# of zonder MySQL:
+DB_DRIVER=sqlite ADMIN_PASSWORD=mijn-wachtwoord php -S localhost:8000
+```
 
 ## Spelen
 
-1. Open `index.html` in je browser (of host de map op een statische hosting zoals GitHub Pages).
-2. Voeg per speler een naam toe (minimaal 2 spelers, maximaal 8).
-3. Maak kennisgebieden aan (bijv. *Geschiedenis*, *Sport*) en vul ze met meerkeuzevragen: vraag + 4 antwoorden, waarvan 1 juist.
-4. Kies het doelpuntenaantal (3–20) en klik op **Spel starten**.
+- Open `index.php`, voeg 2–8 spelers toe en kies één of meer kennisgebieden.
+- Stel in hoeveel punten nodig zijn om te winnen en hoeveel random vragen per kennisgebied de server uit de database kiest.
+- Om de beurt kiest een speler een kennisgebied en beantwoordt een meerkeuzevraag. Goed = +1 punt.
+- Wie als eerste het doelpuntenaantal haalt, wint. "Nieuw spel" trekt opnieuw willekeurige vragen uit de database.
 
-## Spelverloop
+## Admin-omgeving
 
-- De spelers zijn om de beurt.
-- De speler aan de beurt kiest een kennisgebied en krijgt een willekeurige vraag uit dat gebied.
-- Goed antwoord = **+1 punt**; fout antwoord = geen punten (het juiste antwoord wordt getoond).
-- Vragen komen niet twee keer achter elkaar terug; als de voorraad op is, wordt hij opnieuw geschud.
-- Wie als eerste het doelpuntenaantal haalt, wint. 🏆
+Open `admin.php` en log in met `ADMIN_PASSWORD`. Je kunt daar:
 
-## Kenmerken
+- kennisgebieden aanmaken, hernoemen, activeren/deactiveren en verwijderen;
+- per kennisgebied vragen toevoegen, wijzigen, (de)activeren en verwijderen;
+- vragen met 4 antwoorden invullen en het juiste antwoord markeren.
 
-- Geen frameworks, geen build-stap: gewoon HTML, CSS en JavaScript.
-- Vragen en spelersnamen worden lokaal in je browser bewaard (`localStorage`), zodat je de volgende keer meteen verder kunt.
-- Handmatig verwijderde of gewijzigde vragen zijn direct zichtbaar in het spel.
-- Een voorbeeldset met vier kennisgebieden is beschikbaar via de knop **Voorbeeldset laden**.
+Inactieve kennisgebieden en vragen worden niet gekozen in het spel.
+
+## Beveiliging
+
+- Alle SQL gaat via **prepared statements** (PDO).
+- De juiste antwoorden worden **niet naar de browser** gestuurd: bij de start van een spel slaat de server ze op in de tabel `games` en worden antwoorden gecontroleerd via `api.php?action=answer`. Cheaten via de devtools van de browser is dus nutteloos.
+- De admin-omgeving gebruikt een PHP-sessie (HttpOnly-cookie, SameSite=Lax) en vergelijkt het wachtwoord met `hash_equals`.
+- Zet de admin-omgeving bij productie achter HTTPS, zodat het sessiecookie met het `Secure`-vlaggetje wordt verstuurd.
 
 ## Bestanden
 
 | Bestand | Inhoud |
 |---|---|
-| `index.html` | Structuur: instellingen, spel en winnaarsscherm |
-| `style.css` | Vormgeving, responsief voor mobiel en desktop |
-| `app.js` | Spellogica: setup, beurten, punten, winnaar |
+| `index.php` | Spelpagina (instellingen, spel, winnaar) |
+| `game.js` | Spellogica in de browser |
+| `admin.php` / `admin.js` | Admin-omgeving voor kennisgebieden en vragen |
+| `api.php` | JSON-API (spel + admin) |
+| `config.php` | Database- en wachtwoordconfiguratie |
+| `lib/db.php` | PDO-verbinding, schema, seeddata en query's |
+| `lib/helpers.php` | Validatie- en antwoordhelpers |
+| `schema.sql` | Optioneel: handmatig MySQL-schema importeren |
+| `style.css` | Vormgeving, responsief |
+
+## Technische notities
+
+- De tabel `games` bewaart 24 uur lang de juiste antwoorden van lopende spellen en wordt automatisch opgeschoond. Spelersscores worden in de browser bijgehouden.
+- Bij SQLite wordt `ORDER BY RANDOM()` gebruikt en bij MySQL `ORDER BY RAND()`; dat wordt automatisch op basis van `DB_DRIVER` gekozen.

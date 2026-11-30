@@ -1,3 +1,4 @@
+<?php declare(strict_types=1); ?>
 <!DOCTYPE html>
 <html lang="nl">
 <head>
@@ -12,13 +13,13 @@
   <section id="screen-setup" class="screen">
     <header class="hero">
       <h1>🎯 Trivia</h1>
-      <p>Maak je eigen kennisgebieden en vragen, speel met 2 of meer spelers.<br>
+      <p>Kies kennisgebieden uit de database en speel met 2 of meer spelers.<br>
          Wie als eerste het doelpuntenaantal haalt, wint!</p>
     </header>
 
     <div class="panel">
       <h2>1. Spelers</h2>
-      <p class="hint">Minimaal 2 spelers nodig.</p>
+      <p class="hint">Minimaal 2 spelers nodig (maximaal 8).</p>
       <form id="form-player" class="row">
         <input type="text" id="player-name" maxlength="20" placeholder="Naam van speler" autocomplete="off">
         <button type="submit" class="btn">Speler toevoegen</button>
@@ -27,34 +28,13 @@
     </div>
 
     <div class="panel">
-      <h2>2. Kennisgebieden &amp; vragen</h2>
-      <p class="hint">Maak zelf categorieën aan en vul ze met meerkeuzevragen (1 goed antwoord).</p>
-      <div class="row">
-        <input type="text" id="category-name" maxlength="24" placeholder="Naam kennisgebied, bijv. Geschiedenis" autocomplete="off">
-        <button id="btn-add-category" class="btn">Kennisgebied toevoegen</button>
-        <button id="btn-sample" class="btn btn-ghost" type="button">Voorbeeldset laden</button>
-      </div>
+      <h2>2. Kennisgebieden</h2>
+      <p class="hint">Klik op een kennisgebied om het aan of uit te zetten. Beheer kennisgebieden en vragen via de <a href="admin.php">admin-omgeving</a>.</p>
       <div id="category-list" class="chip-list"></div>
-
-      <div id="question-editor" class="question-editor hidden">
-        <h3 id="editor-title"></h3>
-        <form id="form-question">
-          <textarea id="q-text" rows="2" maxlength="240" placeholder="De vraag…"></textarea>
-          <div class="options-grid">
-            <label class="option-field"><input type="radio" name="q-correct" value="0"><input type="text" id="q-opt0" maxlength="80" placeholder="Antwoord A"></label>
-            <label class="option-field"><input type="radio" name="q-correct" value="1"><input type="text" id="q-opt1" maxlength="80" placeholder="Antwoord B"></label>
-            <label class="option-field"><input type="radio" name="q-correct" value="2"><input type="text" id="q-opt2" maxlength="80" placeholder="Antwoord C"></label>
-            <label class="option-field"><input type="radio" name="q-correct" value="3"><input type="text" id="q-opt3" maxlength="80" placeholder="Antwoord D"></label>
-          </div>
-          <p class="hint">Selecteer het bolletje bij het juiste antwoord.</p>
-          <button type="submit" class="btn">Vraag toevoegen</button>
-        </form>
-        <div id="question-list"></div>
-      </div>
     </div>
 
     <div class="panel">
-      <h2>3. Doelpunten</h2>
+      <h2>3. Instellingen</h2>
       <div class="row">
         <label for="target-points">Wie eerst dit aantal punten haalt, wint:</label>
         <select id="target-points">
@@ -65,6 +45,11 @@
           <option value="20">20 punten</option>
         </select>
       </div>
+      <div class="row">
+        <label for="questions-per-cat">Random vragen per kennisgebied uit de database:</label>
+        <input type="number" id="questions-per-cat" min="1" max="100" value="10">
+      </div>
+      <p class="hint">Bij het starten van het spel kiest de server willekeurige, actieve vragen uit de database.</p>
     </div>
 
     <div class="start-bar">
@@ -111,6 +96,6 @@
     </div>
   </section>
 
-  <script src="app.js"></script>
+  <script src="game.js"></script>
 </body>
 </html>
