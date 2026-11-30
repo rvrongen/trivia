@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trivia — kennisquiz voor 2 of meer spelers</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ============ INSTELLINGEN ============ -->
+  <section id="screen-setup" class="screen">
+    <header class="hero">
+      <h1>🎯 Trivia</h1>
+      <p>Maak je eigen kennisgebieden en vragen, speel met 2 of meer spelers.<br>
+         Wie als eerste het doelpuntenaantal haalt, wint!</p>
+    </header>
+
+    <div class="panel">
+      <h2>1. Spelers</h2>
+      <p class="hint">Minimaal 2 spelers nodig.</p>
+      <form id="form-player" class="row">
+        <input type="text" id="player-name" maxlength="20" placeholder="Naam van speler" autocomplete="off">
+        <button type="submit" class="btn">Speler toevoegen</button>
+      </form>
+      <div id="player-list" class="chip-list"></div>
+    </div>
+
+    <div class="panel">
+      <h2>2. Kennisgebieden &amp; vragen</h2>
+      <p class="hint">Maak zelf categorieën aan en vul ze met meerkeuzevragen (1 goed antwoord).</p>
+      <div class="row">
+        <input type="text" id="category-name" maxlength="24" placeholder="Naam kennisgebied, bijv. Geschiedenis" autocomplete="off">
+        <button id="btn-add-category" class="btn">Kennisgebied toevoegen</button>
+        <button id="btn-sample" class="btn btn-ghost" type="button">Voorbeeldset laden</button>
+      </div>
+      <div id="category-list" class="chip-list"></div>
+
+      <div id="question-editor" class="question-editor hidden">
+        <h3 id="editor-title"></h3>
+        <form id="form-question">
+          <textarea id="q-text" rows="2" maxlength="240" placeholder="De vraag…"></textarea>
+          <div class="options-grid">
+            <label class="option-field"><input type="radio" name="q-correct" value="0"><input type="text" id="q-opt0" maxlength="80" placeholder="Antwoord A"></label>
+            <label class="option-field"><input type="radio" name="q-correct" value="1"><input type="text" id="q-opt1" maxlength="80" placeholder="Antwoord B"></label>
+            <label class="option-field"><input type="radio" name="q-correct" value="2"><input type="text" id="q-opt2" maxlength="80" placeholder="Antwoord C"></label>
+            <label class="option-field"><input type="radio" name="q-correct" value="3"><input type="text" id="q-opt3" maxlength="80" placeholder="Antwoord D"></label>
+          </div>
+          <p class="hint">Selecteer het bolletje bij het juiste antwoord.</p>
+          <button type="submit" class="btn">Vraag toevoegen</button>
+        </form>
+        <div id="question-list"></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>3. Doelpunten</h2>
+      <div class="row">
+        <label for="target-points">Wie eerst dit aantal punten haalt, wint:</label>
+        <select id="target-points">
+          <option value="3">3 punten</option>
+          <option value="5">5 punten</option>
+          <option value="10" selected>10 punten</option>
+          <option value="15">15 punten</option>
+          <option value="20">20 punten</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="start-bar">
+      <p id="setup-error" class="error hidden"></p>
+      <button id="btn-start" class="btn btn-primary btn-big">Spel starten ▶</button>
+    </div>
+  </section>
+
+  <!-- ============ SPEL ============ -->
+  <section id="screen-game" class="screen hidden">
+    <div class="game-header">
+      <button id="btn-to-setup" class="btn btn-ghost btn-small">← Instellingen</button>
+      <h1>🎯 Trivia</h1>
+      <div id="scoreboard" class="scoreboard"></div>
+    </div>
+
+    <div id="turn-banner" class="turn-banner"></div>
+
+    <div id="category-picker" class="panel">
+      <h2 id="pick-title"></h2>
+      <div id="pick-grid" class="pick-grid"></div>
+    </div>
+
+    <div id="question-card" class="panel hidden">
+      <span id="question-category" class="badge"></span>
+      <h2 id="question-text"></h2>
+      <div id="answer-buttons" class="answers"></div>
+      <p id="question-feedback" class="feedback hidden"></p>
+      <button id="btn-next" class="btn btn-primary hidden">Volgende beurt ▶</button>
+    </div>
+  </section>
+
+  <!-- ============ WINNAAR ============ -->
+  <section id="screen-winner" class="screen hidden">
+    <div class="winner-card">
+      <div class="trophy">🏆</div>
+      <h1 id="winner-name"></h1>
+      <p id="winner-sub"></p>
+      <div id="final-scores" class="final-scores"></div>
+      <div class="row center">
+        <button id="btn-rematch" class="btn btn-primary btn-big">Nieuw spel, zelfde spelers ▶</button>
+        <button id="btn-back-setup" class="btn btn-ghost btn-big">Instellingen wijzigen</button>
+      </div>
+    </div>
+  </section>
+
+  <script src="app.js"></script>
+</body>
+</html>
