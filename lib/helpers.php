@@ -88,6 +88,7 @@ function body_int(array $body, string $key, int $min, int $max, bool $required =
         if (!ctype_digit($value)) {
             throw new ApiException("Veld '$key' moet een geheel getal zijn");
         }
+        $value = (int) $value;
     }
     if (!is_int($value) && !is_float($value)) {
         throw new ApiException("Veld '$key' moet een geheel getal zijn");

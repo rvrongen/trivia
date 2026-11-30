@@ -4,6 +4,11 @@ declare(strict_types=1);
 require __DIR__ . '/lib/helpers.php';
 require __DIR__ . '/lib/db.php';
 
+// Warnings/notices mogen de JSON-responses nooit vervuilen; ze gaan naar de errorlog.
+error_reporting(E_ALL);
+ini_set('display_errors', '0');
+ini_set('display_startup_errors', '0');
+
 $action = isset($_GET['action']) ? (string) $_GET['action'] : '';
 
 if ($action !== '' && str_starts_with($action, 'admin')) {

@@ -334,7 +334,7 @@ function pick_random_questions(int $categoryId, int $limit): array
     $limit = max(1, min(100, $limit));
     $rand = trivia_driver() === 'mysql' ? 'RAND()' : 'RANDOM()';
     $stmt = trivia_db()->prepare(
-        "SELECT id, text, option1, option2, option3, option4
+        "SELECT id, text, option1, option2, option3, option4, correct
          FROM questions
          WHERE category_id = ? AND active = 1
          ORDER BY $rand
