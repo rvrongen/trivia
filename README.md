@@ -7,6 +7,7 @@ Een Triviant-achtig quizspel voor **2 of meer spelers**, volledig in het Nederla
 - PHP 8.1+ met de extensies `pdo_mysql`, `session` en `mbstring`
 - MySQL 5.7+ / MySQL 8 of MariaDB 10.4+
 - Geen frameworks en geen Composer: gewone PHP-bestanden
+- De frontend gebruikt **Bootstrap 5.3** via het jsDelivr-CDN, dus de browser heeft internettoegang nodig. Wil je volledig offline draaien, download dan `bootstrap.min.css` en `bootstrap.bundle.min.js` en pas de verwijzingen in `index.php` en `admin.php` aan.
 
 ## Installatie
 
@@ -76,7 +77,7 @@ Inactieve kennisgebieden en vragen worden niet gekozen in het spel.
 | `lib/db.php` | PDO-verbinding, schema, seeddata en query's |
 | `lib/helpers.php` | Validatie- en antwoordhelpers |
 | `schema.sql` | Optioneel: handmatig MySQL-schema importeren |
-| `style.css` | Vormgeving, responsief |
+| `style.css` | Eigen stijllaag bovenop Bootstrap 5 |
 
 ## Technische notities
 

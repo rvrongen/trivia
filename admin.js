@@ -94,20 +94,20 @@ async function loadCategories() {
 function renderCategories() {
   const list = $("category-list");
   if (!categories.length) {
-    list.innerHTML = '<p class="hint">Nog geen kennisgebieden — voeg de eerste toe.</p>';
+    list.innerHTML = '<li class="list-group-item text-muted small">Nog geen kennisgebieden — voeg de eerste toe.</li>';
     return;
   }
   list.innerHTML = categories.map((c) => `
-    <div class="list-row ${c.id === selectedCategoryId ? "selected" : ""}">
-      <span class="name" data-select-cat="${c.id}" role="button" tabindex="0" title="Vragen beheren">${esc(c.name)}</span>
-      <span class="pill ${c.active ? "" : "off"}">${c.active ? "actief" : "inactief"}</span>
-      <span class="meta">${c.question_count}/${c.total_questions} vragen</span>
-      <span class="actions">
-        <button type="button" class="btn" data-toggle-cat="${c.id}">${c.active ? "Deactiveer" : "Activeer"}</button>
-        <button type="button" class="btn" data-rename-cat="${c.id}">Naam</button>
-        <button type="button" class="btn btn-danger" data-delete-cat="${c.id}" title="Verwijdert ook alle vragen">✕</button>
+    <li class="list-group-item d-flex align-items-center flex-wrap gap-2 ${c.id === selectedCategoryId ? "list-group-item-primary" : ""}">
+      <span class="fw-bold flex-grow-1" role="button" tabindex="0" data-select-cat="${c.id}" title="Vragen beheren">${esc(c.name)}</span>
+      <span class="badge ${c.active ? "text-bg-success" : "text-bg-secondary"}">${c.active ? "actief" : "inactief"}</span>
+      <small class="text-muted">${c.question_count}/${c.total_questions} vragen</small>
+      <span class="d-flex gap-1">
+        <button type="button" class="btn btn-outline-secondary btn-sm" data-toggle-cat="${c.id}">${c.active ? "Deactiveer" : "Activeer"}</button>
+        <button type="button" class="btn btn-outline-secondary btn-sm" data-rename-cat="${c.id}">Naam</button>
+        <button type="button" class="btn btn-outline-danger btn-sm" data-delete-cat="${c.id}" title="Verwijdert ook alle vragen">✕</button>
       </span>
-    </div>`).join("");
+    </li>`).join("");
 }
 
 $("form-category").addEventListener("submit", async (e) => {
@@ -199,21 +199,21 @@ function renderQuestions() {
 
   const list = $("question-list");
   if (!questions.length) {
-    list.innerHTML = '<p class="hint">Nog geen vragen in dit kennisgebied.</p>';
+    list.innerHTML = '<li class="list-group-item text-muted small">Nog geen vragen in dit kennisgebied.</li>';
     return;
   }
   list.innerHTML = questions.map((q) => `
-    <div class="list-row">
-      <div class="q-body">
+    <li class="list-group-item d-flex align-items-center flex-wrap gap-2">
+      <div class="flex-grow-1" style="min-width: 200px;">
         <div>${esc(q.text)}</div>
-        <div class="meta">Juist: ${esc(q.options[q.correct])}</div>
+        <small class="text-muted">Juist: ${esc(q.options[q.correct])}</small>
       </div>
-      <span class="pill ${q.active ? "" : "off"}">${q.active ? "actief" : "inactief"}</span>
-      <span class="actions">
-        <button type="button" class="btn" data-edit-q="${q.id}">Wijzig</button>
-        <button type="button" class="btn btn-danger" data-delete-q="${q.id}">✕</button>
+      <span class="badge ${q.active ? "text-bg-success" : "text-bg-secondary"}">${q.active ? "actief" : "inactief"}</span>
+      <span class="d-flex gap-1">
+        <button type="button" class="btn btn-outline-secondary btn-sm" data-edit-q="${q.id}">Wijzig</button>
+        <button type="button" class="btn btn-outline-danger btn-sm" data-delete-q="${q.id}">✕</button>
       </span>
-    </div>`).join("");
+    </li>`).join("");
 }
 
 function resetQuestionForm() {

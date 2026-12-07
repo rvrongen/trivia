@@ -113,7 +113,7 @@ $("form-player").addEventListener("submit", (e) => {
 function renderPlayers() {
   $("player-list").innerHTML = players.map((p, i) => `
     <span class="chip" style="background:${catColor(i)}">${esc(p.name)}
-      <button type="button" data-remove-player="${p.id}" title="Verwijderen">✕</button>
+      <button type="button" data-remove-player="${p.id}" title="Verwijderen" aria-label="Speler ${esc(p.name)} verwijderen">✕</button>
     </span>`).join("");
 }
 
@@ -143,7 +143,7 @@ async function loadCategories() {
 function renderCategories() {
   const list = $("category-list");
   if (!categories.length) {
-    list.innerHTML = '<span class="hint">Nog geen kennisgebieden — voeg ze toe via de admin-omgeving.</span>';
+    list.innerHTML = '<span class="text-muted small">Nog geen kennisgebieden — voeg ze toe via de admin-omgeving.</span>';
     return;
   }
   list.innerHTML = categories.map((c, i) => {
@@ -231,9 +231,9 @@ function nextQuestion(catData) {
 
 function renderScoreboard() {
   $("scoreboard").innerHTML = game.players.map((p, i) => `
-    <span class="score-chip ${i === game.turnIndex ? "current" : ""}">
-      <span class="dots"><span class="dot" style="background:${catColor(i)}"></span></span>
-      ${esc(p.name)}: <span class="pts">${p.score}</span>
+    <span class="badge rounded-pill fs-6 fw-semibold py-2 px-3 ${i === game.turnIndex ? "border border-2 border-dark-subtle" : ""}"
+          style="background:${catColor(i)}">
+      ${esc(p.name)}: ${p.score}
     </span>`).join("");
 }
 
@@ -247,9 +247,12 @@ function renderGameTurn() {
 
   $("pick-grid").innerHTML = game.categories.map((c) => {
     const over = c.questions.length;
-    return `<button class="pick-btn" style="background:${catColor(game.catMap[c.id].colorIndex)}" data-pick-cat="${c.id}">
-      ${esc(c.name)}<small>${over} vraag${over === 1 ? "" : "ten"}</small>
-    </button>`;
+    return `<div class="col-12 col-sm-6">
+      <button class="btn text-white text-start w-100 py-3" style="background:${catColor(game.catMap[c.id].colorIndex)}" data-pick-cat="${c.id}">
+        <span class="fw-bold">${esc(c.name)}</span>
+        <small class="d-block" style="opacity:.85">${over} vraag${over === 1 ? "" : "ten"}</small>
+      </button>
+    </div>`;
   }).join("");
 
   $("category-picker").classList.remove("hidden");
@@ -271,7 +274,7 @@ $("pick-grid").addEventListener("click", (e) => {
 
   const labels = ["A", "B", "C", "D"];
   $("answer-buttons").innerHTML = question.options.map((opt, i) =>
-    `<button class="answer-btn" data-answer="${i}">${labels[i]}. ${esc(opt)}</button>`).join("");
+    `<button class="answer-btn btn btn-outline-primary text-start" data-answer="${i}">${labels[i]}. ${esc(opt)}</button>`).join("");
 
   $("question-feedback").classList.add("hidden");
   $("btn-next").classList.add("hidden");
@@ -299,7 +302,7 @@ $("answer-buttons").addEventListener("click", async (e) => {
   } catch (err) {
     document.querySelectorAll(".answer-btn").forEach((b) => { b.disabled = false; });
     fb.textContent = "Verbinding met de server mislukt: " + err.message;
-    fb.className = "feedback bad";
+    fb.className = "alert alert-danger";
     fb.classList.remove("hidden");
     return;
   }
@@ -307,17 +310,18 @@ $("answer-buttons").addEventListener("click", async (e) => {
   game.current.answered = true;
   document.querySelectorAll(".answer-btn").forEach((b) => {
     const idx = Number(b.dataset.answer);
-    if (idx === data.correctIndex) b.classList.add("correct");
-    else if (idx === chosen) b.classList.add("wrong");
+    b.classList.remove("btn-outline-primary");
+    if (idx === data.correctIndex) b.classList.add("btn-success", "text-white");
+    else if (idx === chosen) b.classList.add("btn-danger", "text-white");
   });
 
   if (data.correct) {
     player.score++;
     fb.textContent = `✅ Goed, ${player.name}! +1 punt (${player.score}/${targetPoints()})`;
-    fb.className = "feedback good";
+    fb.className = "alert alert-success";
   } else {
     fb.textContent = `❌ Fout. Het juiste antwoord was: ${q.options[data.correctIndex]}`;
-    fb.className = "feedback bad";
+    fb.className = "alert alert-danger";
   }
   fb.classList.remove("hidden");
 
@@ -348,10 +352,10 @@ function showWinner(winner) {
   const ranked = game.players.slice().sort((a, b) => b.score - a.score);
   const top = ranked[0].score;
   $("final-scores").innerHTML = ranked.map((p, i) => `
-    <div class="final-row ${p.score === top ? "first" : ""}">
+    <li class="list-group-item d-flex justify-content-between align-items-center ${p.score === top ? "list-group-item-success fw-bold" : ""}">
       <span>${i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : "•"} ${esc(p.name)}</span>
       <span>${p.score} punt${p.score === 1 ? "" : "en"}</span>
-    </div>`).join("");
+    </li>`).join("");
 
   showScreen("screen-winner");
 }
