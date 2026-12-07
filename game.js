@@ -277,6 +277,7 @@ $("pick-grid").addEventListener("click", (e) => {
     `<button class="answer-btn btn btn-outline-primary text-start" data-answer="${i}">${labels[i]}. ${esc(opt)}</button>`).join("");
 
   $("question-feedback").classList.add("hidden");
+  $("question-explanation").classList.add("hidden");
   $("btn-next").classList.add("hidden");
   $("category-picker").classList.add("hidden");
   $("question-card").classList.remove("hidden");
@@ -308,6 +309,14 @@ $("answer-buttons").addEventListener("click", async (e) => {
   }
 
   game.current.answered = true;
+
+  const exp = $("question-explanation");
+  if (data.explanation) {
+    exp.textContent = "💡 " + data.explanation;
+    exp.classList.remove("hidden");
+  } else {
+    exp.classList.add("hidden");
+  }
   document.querySelectorAll(".answer-btn").forEach((b) => {
     const idx = Number(b.dataset.answer);
     b.classList.remove("btn-outline-primary");

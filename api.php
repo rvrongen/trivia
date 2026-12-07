@@ -234,6 +234,7 @@ function action_answer(): array
     return [
         'correct'       => $answer === $correctIndex,
         'correctIndex'  => $correctIndex,
+        'explanation'   => (string) (get_question($questionId)['explanation'] ?? ''),
     ];
 }
 
@@ -294,22 +295,22 @@ function action_category_delete(): bool
 function action_question_create(): array
 {
     $body = read_json_body();
-    [$categoryId, $text, $options, $correct, $active] = read_question_fields($body, false);
+    [$categoryId, $text, $options, $correct, $active, $explanation] = read_question_fields($body, false);
     if ($categoryId === null || $text === null || $options === null || $correct === null) {
         throw new ApiException('Vraag is onvolledig');
     }
-    return create_question($categoryId, $text, $options, $correct, $active);
+    return create_question($categoryId, $text, $options, $correct, $active, $explanation ?? '');
 }
 
 function action_question_update(): array
 {
     $body = read_json_body();
-    [$categoryId, $text, $options, $correct, $active] = read_question_fields($body, true);
+    [$categoryId, $text, $options, $correct, $active, $explanation] = read_question_fields($body, true);
     $id = body_int($body, 'id', 1, PHP_INT_MAX);
     if ($categoryId !== null && !get_category($categoryId)) {
         throw new ApiException('Kennisgebied bestaat niet', 404);
     }
-    $updated = update_question($id, $text, $options, $correct, $active);
+    $updated = update_question($id, $text, $options, $correct, $active, $explanation);
     if ($updated === null) {
         throw new ApiException('Vraag bestaat niet', 404);
     }
@@ -317,12 +318,25 @@ function action_question_update(): array
 }
 
 /**
- * @return array{0: ?int, 1: ?string, 2: ?array, 3: ?int, 4: ?bool}
+ * @return array{0: ?int, 1: ?string, 2: ?array, 3: ?int, 4: ?bool, 5: ?string}
  */
 function read_question_fields(array $body, bool $isUpdate): array
 {
     $categoryId = body_int($body, 'categoryId', 1, PHP_INT_MAX, !$isUpdate);
     $text = body_str($body, 'text', 400, !$isUpdate);
+
+    // Uitleg mag expliciet een lege string zijn (uitleg wissen); daarom niet via body_str(),
+    // want die zet '' om naar null en daarmee gaat 'wissen' verloren.
+    $explanation = null;
+    if (array_key_exists('explanation', $body) && $body['explanation'] !== null) {
+        if (!is_string($body['explanation'])) {
+            throw new ApiException('Uitleg moet een tekst zijn');
+        }
+        $explanation = trim($body['explanation']);
+        if (mb_strlen($explanation) > 600) {
+            throw new ApiException('Uitleg mag maximaal 600 tekens bevatten');
+        }
+    }
 
     $options = null;
     if (array_key_exists('options', $body)) {
@@ -350,9 +364,9 @@ function read_question_fields(array $body, bool $isUpdate): array
         $active = true;
     }
 
-    if ($isUpdate && $categoryId === null && $text === null && $options === null && $correct === null && $active === null) {
+    if ($isUpdate && $categoryId === null && $text === null && $options === null && $correct === null && $active === null && $explanation === null) {
         throw new ApiException('Geen wijzigingen opgegeven');
     }
 
-    return [$categoryId, $text, $options, $correct, $active];
+    return [$categoryId, $text, $options, $correct, $active, $explanation];
 }

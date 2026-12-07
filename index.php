@@ -109,6 +109,7 @@
         <h2 id="question-text" class="h5 my-3"></h2>
         <div id="answer-buttons" class="d-grid gap-2"></div>
         <p id="question-feedback" class="alert alert-danger hidden"></p>
+        <p id="question-explanation" class="alert alert-secondary small hidden"></p>
         <div class="d-grid mt-2">
           <button id="btn-next" class="btn btn-primary hidden">Volgende beurt ▶</button>
         </div>

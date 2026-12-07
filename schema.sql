@@ -23,6 +23,7 @@ CREATE TABLE IF NOT EXISTS questions (
   option3 VARCHAR(160) NOT NULL,
   option4 VARCHAR(160) NOT NULL,
   correct TINYINT NOT NULL,
+  explanation VARCHAR(600) NOT NULL DEFAULT '',
   active TINYINT(1) NOT NULL DEFAULT 1,
   created_at BIGINT NOT NULL,
   INDEX idx_questions_category (category_id),

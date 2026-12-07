@@ -80,6 +80,8 @@
                 <label class="option-field"><input type="radio" name="q-correct" value="3"><input type="text" id="q-opt3" class="form-control form-control-sm" maxlength="160" placeholder="Antwoord D"></label>
               </div>
               <p class="text-muted small">Selecteer het bolletje bij het juiste antwoord.</p>
+              <label class="form-label fw-bold small" for="q-explanation">Uitleg (optioneel)</label>
+              <textarea id="q-explanation" class="form-control mb-2" rows="2" maxlength="600" placeholder="Waarom is dit het juiste antwoord? Wordt na het beantwoorden getoond."></textarea>
               <div class="form-check form-switch">
                 <input class="form-check-input" type="checkbox" id="q-active" checked>
                 <label class="form-check-label" for="q-active">Actief in het spel</label>

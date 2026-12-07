@@ -54,14 +54,17 @@ Open `admin.php` en log in met `ADMIN_PASSWORD`. Je kunt daar:
 
 - kennisgebieden aanmaken, hernoemen, activeren/deactiveren en verwijderen;
 - per kennisgebied vragen toevoegen, wijzigen, (de)activeren en verwijderen;
-- vragen met 4 antwoorden invullen en het juiste antwoord markeren.
+- vragen met 4 antwoorden invullen en het juiste antwoord markeren;
+- per vraag een optionele **uitleg** (maximaal 600 tekens) opnemen die na het beantwoorden in het spel wordt getoond, bijvoorbeeld: *"Met een top van 8848 meter is de Mount Everest de hoogste berg van het Himalaya-gebergte en van de wereld."*
 
 Inactieve kennisgebieden en vragen worden niet gekozen in het spel.
+
+Bestaande databases worden automatisch gemigreerd: de kolom `explanation` wordt bij het opstarten toegevoegd. Voorbeeldvragen met uitleg worden alleen ingevuld bij een **lege** database; bestaande vragen hebben een lege uitleg en kun je via de admin-omgeving aanvullen.
 
 ## Beveiliging
 
 - Alle SQL gaat via **prepared statements** (PDO).
-- De juiste antwoorden worden **niet naar de browser** gestuurd: bij de start van een spel slaat de server ze op in de tabel `games` en worden antwoorden gecontroleerd via `api.php?action=answer`. Cheaten via de devtools van de browser is dus nutteloos.
+- De juiste antwoorden worden **niet naar de browser** gestuurd: bij de start van een spel slaat de server ze op in de tabel `games` en worden antwoorden gecontroleerd via `api.php?action=answer`. De uitleg bij een vraag wordt pas in het antwoord-response verstuurd, nádat de speler geantwoord heeft. Cheaten via de devtools van de browser is dus nutteloos.
 - De admin-omgeving gebruikt een PHP-sessie (HttpOnly-cookie, SameSite=Lax) en vergelijkt het wachtwoord met `hash_equals`.
 - Zet de admin-omgeving bij productie achter HTTPS, zodat het sessiecookie met het `Secure`-vlaggetje wordt verstuurd.
 

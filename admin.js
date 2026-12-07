@@ -207,6 +207,7 @@ function renderQuestions() {
       <div class="flex-grow-1" style="min-width: 200px;">
         <div>${esc(q.text)}</div>
         <small class="text-muted">Juist: ${esc(q.options[q.correct])}</small>
+        ${q.explanation ? `<small class="text-muted d-block text-truncate" style="max-width: 480px;">💡 ${esc(q.explanation)}</small>` : ""}
       </div>
       <span class="badge ${q.active ? "text-bg-success" : "text-bg-secondary"}">${q.active ? "actief" : "inactief"}</span>
       <span class="d-flex gap-1">
@@ -220,6 +221,7 @@ function resetQuestionForm() {
   editingQuestionId = null;
   $("q-text").value = "";
   [0, 1, 2, 3].forEach((i) => { $("q-opt" + i).value = ""; });
+  $("q-explanation").value = "";
   document.querySelectorAll('input[name="q-correct"]').forEach((r) => { r.checked = false; });
   $("q-active").checked = true;
   $("qform-title").textContent = "Vraag toevoegen";
@@ -245,6 +247,7 @@ $("form-question").addEventListener("submit", async (e) => {
     text,
     options,
     correct: Number(correctEl.value),
+    explanation: $("q-explanation").value.trim(),
     active: $("q-active").checked ? 1 : 0
   };
 
@@ -274,6 +277,7 @@ $("question-list").addEventListener("click", async (e) => {
       editingQuestionId = q.id;
       $("q-text").value = q.text;
       q.options.forEach((opt, i) => { $("q-opt" + i).value = opt; });
+      $("q-explanation").value = q.explanation || "";
       document.querySelectorAll('input[name="q-correct"]').forEach((r) => {
         r.checked = Number(r.value) === q.correct;
       });
